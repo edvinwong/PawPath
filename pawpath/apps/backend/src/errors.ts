@@ -1,0 +1,95 @@
+/**
+ * Error code enum. Mirrors docs/03-api-contract.md §Error Code Enum.
+ */
+
+export type ErrorCode =
+  // Auth & Access
+  | "AUTH_INVALID_CREDENTIALS"
+  | "AUTH_TOKEN_EXPIRED"
+  | "AUTH_TOKEN_INVALID"
+  | "AUTH_REFRESH_INVALID"
+  | "AUTH_REQUIRED"
+  | "FORBIDDEN_ROLE"
+  | "FORBIDDEN_RESOURCE_OWNER"
+  | "USER_SUSPENDED"
+  | "USER_NOT_FOUND"
+  | "VALIDATION_FAILED"
+  | "RATE_LIMIT_EXCEEDED"
+  // Bookings
+  | "BOOKING_INVALID_STATE_TRANSITION"
+  | "BOOKING_ALREADY_ACCEPTED"
+  | "BOOKING_CARETAKER_UNAVAILABLE"
+  | "BOOKING_PET_PROFILE_INCOMPLETE"
+  | "BOOKING_CARETAKER_KYC_INCOMPLETE"
+  | "BOOKING_CANCEL_WINDOW_EXPIRED"
+  // KYC
+  | "KYC_NOT_APPROVED"
+  | "KYC_RESUBMIT_REQUIRED"
+  | "KYC_PROVIDER_ERROR"
+  // Payments
+  | "PAYMENT_INTENT_FAILED"
+  | "PAYMENT_ALREADY_CAPTURED"
+  | "PAYMENT_PROVIDER_ERROR"
+  | "REFUND_FAILED"
+  | "PAYOUT_FAILED"
+  // Data & Infra
+  | "RESOURCE_CONFLICT"
+  | "RESOURCE_GONE"
+  | "UPLOAD_INVALID"
+  | "INTERNAL_ERROR"
+  | "DEPENDENCY_TIMEOUT"
+  | "SERVICE_UNAVAILABLE";
+
+const HTTP: Record<ErrorCode, number> = {
+  AUTH_INVALID_CREDENTIALS: 401,
+  AUTH_TOKEN_EXPIRED: 401,
+  AUTH_TOKEN_INVALID: 401,
+  AUTH_REFRESH_INVALID: 401,
+  AUTH_REQUIRED: 401,
+  FORBIDDEN_ROLE: 403,
+  FORBIDDEN_RESOURCE_OWNER: 403,
+  USER_SUSPENDED: 403,
+  USER_NOT_FOUND: 404,
+  VALIDATION_FAILED: 400,
+  RATE_LIMIT_EXCEEDED: 429,
+  BOOKING_INVALID_STATE_TRANSITION: 409,
+  BOOKING_ALREADY_ACCEPTED: 409,
+  BOOKING_CARETAKER_UNAVAILABLE: 409,
+  BOOKING_PET_PROFILE_INCOMPLETE: 400,
+  BOOKING_CARETAKER_KYC_INCOMPLETE: 400,
+  BOOKING_CANCEL_WINDOW_EXPIRED: 400,
+  KYC_NOT_APPROVED: 403,
+  KYC_RESUBMIT_REQUIRED: 409,
+  KYC_PROVIDER_ERROR: 502,
+  PAYMENT_INTENT_FAILED: 402,
+  PAYMENT_ALREADY_CAPTURED: 409,
+  PAYMENT_PROVIDER_ERROR: 502,
+  REFUND_FAILED: 500,
+  PAYOUT_FAILED: 500,
+  RESOURCE_CONFLICT: 409,
+  RESOURCE_GONE: 410,
+  UPLOAD_INVALID: 400,
+  INTERNAL_ERROR: 500,
+  DEPENDENCY_TIMEOUT: 504,
+  SERVICE_UNAVAILABLE: 503,
+};
+
+export class AppError extends Error {
+  readonly code: ErrorCode;
+  readonly http: number;
+  readonly details?: unknown;
+
+  constructor(code: ErrorCode, message?: string, details?: unknown) {
+    super(message ?? code);
+    this.code = code;
+    this.http = HTTP[code];
+    this.details = details;
+  }
+}
+
+export const errorResponse = (code: ErrorCode, requestId: string, message?: string, details?: unknown) => ({
+  code,
+  message: message ?? code,
+  request_id: requestId,
+  ...(details !== undefined ? { details } : {}),
+});
